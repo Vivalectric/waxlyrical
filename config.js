@@ -4,5 +4,5 @@
 window.WAX_CONFIG = {
   supabaseUrl: '',
   supabaseAnonKey: '',
-  siteUrl: '' // optional: your custom domain once you have one, e.g. 'https://waxlyrical.com'
+  siteUrl: 'https://waxlyrical.site' // optional: your custom domain once you have one, e.g. 'https://waxlyrical.com'
 };
