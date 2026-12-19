@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -66,7 +66,7 @@
       <button class="btn" id="btn-stats2">Stats</button>
     </div>
     <p class="next">Next lyric in <b id="countdown">--:--:--</b></p>
-    <p class="nudge" id="signup-nudge" hidden>Want your streak on every device and a spot on the leaderboard? <button class="link-btn" id="nudge-btn">Sign up free</button></p>
+    <p class="nudge" id="signup-nudge" hidden>Put that score on the leaderboard. <button class="link-btn" id="nudge-btn">Sign up free</button></p>
   </section>
 </main>
 
@@ -85,7 +85,7 @@
     <li>Hit 0 and the record stops. Get it right and keep what's left.</li>
   </ul>
   <p>Most days it's a verse line, not the chorus. Fridays are <b>Famous Friday</b>: a lyric everyone knows, so go for a perfect 10.</p>
-  <p class="small">Your score and streak save on this device. Sign in to keep them everywhere and get on the leaderboard.</p>
+  <p class="small">Sign up to get on the leaderboard and keep your streak on every device.</p>
   <form method="dialog"><button class="btn primary">Let's play</button></form>
 </dialog>
 
@@ -105,12 +105,18 @@
 
 <dialog id="dlg-account">
   <div id="acct-out">
-    <h2>Sign in</h2>
-    <p>Keep your streak on every device and get on the daily leaderboard. We'll email you a sign-in link, no password needed.</p>
-    <form id="login-form">
-      <input type="email" id="login-email" placeholder="you@example.com" required>
-      <button class="btn primary" type="submit">Email me a link</button>
+    <h2 id="acct-title">Sign up</h2>
+    <p id="acct-blurb">Get on the leaderboard and keep your streak on every device.</p>
+    <form id="auth-form">
+      <input id="auth-name" maxlength="20" minlength="2" pattern="[A-Za-z0-9_\-]{2,20}" placeholder="Username (shows on the leaderboard)" autocomplete="username">
+      <input type="email" id="auth-email" placeholder="Email" required autocomplete="email">
+      <input type="password" id="auth-pass" placeholder="Password (6+ characters)" minlength="6" required autocomplete="new-password">
+      <button class="btn primary" type="submit" id="auth-submit">Sign up</button>
     </form>
+    <p class="small">
+      <span id="auth-switch-text">Already have an account?</span>
+      <button class="link-btn" id="auth-switch" type="button">Sign in</button>
+    </p>
   </div>
   <div id="acct-name" hidden>
     <h2>Pick a username</h2>
@@ -130,14 +136,19 @@
 </dialog>
 
 <dialog id="dlg-board">
-  <h2>Today's leaderboard</h2>
+  <h2>Leaderboard</h2>
+  <div class="tabs">
+    <button class="tab on" data-board="all" type="button">All-time points</button>
+    <button class="tab" data-board="today" type="button">Today</button>
+  </div>
   <ol id="board" class="board"></ol>
+  <p class="small" id="board-me"></p>
   <form method="dialog"><button class="btn">Close</button></form>
 </dialog>
 
-<script src="config.js"></script>
-<script src="puzzles.js"></script>
-<script src="app.js"></script>
-<script type="module" src="account.js"></script>
+<script src="config.js?v=3"></script>
+<script src="puzzles.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script type="module" src="account.js?v=3"></script>
 </body>
 </html>

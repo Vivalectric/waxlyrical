@@ -14,13 +14,20 @@ Start at 10. Reveal a word −1, wrong guess −1, hints: year −1, artist init
 - `account.js` + `config.js`: optional accounts and leaderboard via Supabase.
 - `supabase/schema.sql`: database setup for accounts.
 
-## Turning on accounts
+## Turning on accounts + leaderboard
 1. Create a free project at supabase.com.
 2. SQL Editor → paste `supabase/schema.sql` → Run.
-3. Authentication → URL Configuration → set Site URL to the live site URL (and add it to Redirect URLs).
-4. Project Settings → API → copy the Project URL and the `anon` public key into `config.js`.
+3. Authentication → Sign In / Providers → Email: keep it enabled and **turn off "Confirm email"** (players get straight in, no verification).
+4. Project Settings → API → copy the Project URL and the `anon` public key into `config.js`. (The anon key is meant to be public. Never put the `service_role` key in this repo.)
 
-Without keys the game still works fully; stats and streaks save in the browser.
+Sign-up is username + email + password. The leaderboard has All-time points and Today tabs.
+
+## Exporting sign-up emails
+Emails are stored only in Supabase's private `auth.users` table, never in this repo, and the public key can't read them.
+To export them as XML, run `supabase/export_emails.sql` in the Supabase SQL Editor and copy the result.
+
+## Test mode
+`?test` plays a random puzzle and `?day=N` plays puzzle N. Test games never touch real stats or the leaderboard.
 
 ## Custom domain
 Add a `CNAME` file containing the domain, point DNS at GitHub Pages, and set `siteUrl` in `config.js`.

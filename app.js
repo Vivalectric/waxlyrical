@@ -235,11 +235,17 @@
     b.after(tb);
   }
   render();
-  if (!TEST && !localStorage.getItem('wax:seenHelp')) { localStorage.setItem('wax:seenHelp', '1'); $('dlg-help').showModal(); }
+  // How to play: shown to people without an account. account.js calls this once it knows (or straight away if accounts are off).
+  function maybeShowHelp() {
+    if (TEST || localStorage.getItem('wax:hasAccount') || sessionStorage.getItem('wax:helpShown')) return;
+    if (document.querySelector('dialog[open]')) return;
+    sessionStorage.setItem('wax:helpShown', '1'); $('dlg-help').showModal();
+  }
+  if (!(window.WAX_CONFIG && window.WAX_CONFIG.supabaseUrl)) maybeShowHelp();
 
   // API for account.js
   window.WaxApp = {
-    puzzleNo, history, render,
+    puzzleNo, history, render, maybeShowHelp, test: TEST,
     mergeHistory(remote) { const h = history(); Object.assign(h, remote); save(HIST, h); },
     toast
   };

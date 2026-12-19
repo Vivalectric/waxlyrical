@@ -32,3 +32,13 @@ create policy "own result insert" on public.results for insert with check (auth.
 -- No update policy on results: one submission per puzzle, no do-overs.
 
 create index if not exists results_puzzle_score on public.results (puzzle_no, score desc, played_at);
+
+-- All-time leaderboard: total points across every daily puzzle.
+create or replace view public.leaderboard_alltime with (security_invoker = true) as
+  select p.id as user_id, p.username, coalesce(sum(r.score), 0)::int as points, count(r.puzzle_no)::int as played
+  from public.profiles p join public.results r on r.user_id = p.id
+  group by p.id, p.username;
+grant select on public.leaderboard_alltime to anon, authenticated;
+
+-- Usernames are unique regardless of case.
+create unique index if not exists profiles_username_lower on public.profiles (lower(username));
