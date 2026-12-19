@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WaxLyrical · The daily lyric game</title>
+<meta name="description" content="One lyric a day. Every letter hidden. Name the song in as few reveals as you can.">
+<meta name="theme-color" content="#14110f">
+<meta property="og:title" content="WaxLyrical">
+<meta property="og:description" content="One lyric a day. Every letter hidden. Name the song.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+  <h1 class="logo"><span class="wax">Wax</span>Lyrical</h1>
+  <div class="top-right">
+    <button class="icon-btn" id="btn-board" aria-label="Leaderboard" hidden>🏆</button>
+    <button class="icon-btn" id="btn-stats" aria-label="Your stats">📊</button>
+    <button class="icon-btn" id="btn-account" aria-label="Account" hidden>👤</button>
+  </div>
+</header>
+
+<main>
+  <div class="meta">
+    <span id="puzzle-no">#1</span>
+    <span id="badge" class="badge" hidden>Famous Friday</span>
+    <span class="score-pill">Score <b id="score">10</b>/10</span>
+  </div>
+
+  <section class="stage">
+    <div class="record" id="record" aria-hidden="true"><div class="label"><span>WL</span></div></div>
+    <div class="lyric" id="lyric" aria-live="polite"></div>
+    <p class="tip" id="tip">Tap a word to reveal it (−1). Then name the song.</p>
+  </section>
+
+  <section class="hints" id="hints">
+    <button class="hint" data-hint="year"><span>Year</span><small>−1</small></button>
+    <button class="hint" data-hint="initials"><span>Artist initials</span><small>−1</small></button>
+    <button class="hint" data-hint="artist"><span>Artist</span><small>−2</small></button>
+  </section>
+  <div class="hint-out" id="hint-out"></div>
+
+  <section class="guess" id="guess-area">
+    <form id="guess-form" autocomplete="off">
+      <div class="input-wrap">
+        <input id="guess" placeholder="Name that song…" aria-label="Song title" autocomplete="off" spellcheck="false">
+        <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+      </div>
+      <button type="submit" class="btn primary">Guess</button>
+    </form>
+    <div class="wrong" id="wrong"></div>
+    <button class="link-btn" id="give-up">Give up</button>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <h2 id="result-title"></h2>
+    <p class="song"><b id="r-song"></b><br><span id="r-artist"></span> · <span id="r-year"></span></p>
+    <div class="share-grid" id="share-grid"></div>
+    <div class="result-actions">
+      <button class="btn primary" id="btn-share">Share</button>
+      <button class="btn" id="btn-stats2">Stats</button>
+    </div>
+    <p class="next">Next lyric in <b id="countdown">--:--:--</b></p>
+    <p class="nudge" id="signup-nudge" hidden>Want your streak on every device and a spot on the leaderboard? <button class="link-btn" id="nudge-btn">Sign up free</button></p>
+  </section>
+</main>
+
+<footer class="foot">A new lyric drops at midnight. Everyone gets the same one.</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg-help">
+  <h2>How to play</h2>
+  <p>Every day there's one lyric line from a well-known song. Every letter is hidden. Name the song.</p>
+  <ul class="rules">
+    <li>You start with <b>10 points</b>.</li>
+    <li><b>Tap a word</b> to reveal it: <b>−1</b>.</li>
+    <li>Wrong guess: <b>−1</b>.</li>
+    <li>Hints: year <b>−1</b>, artist initials <b>−1</b>, artist <b>−2</b>.</li>
+    <li>Hit 0 and the record stops. Get it right and keep what's left.</li>
+  </ul>
+  <p>Most days it's a verse line, not the chorus. Fridays are <b>Famous Friday</b>: a lyric everyone knows, so go for a perfect 10.</p>
+  <p class="small">Your score and streak save on this device. Sign in to keep them everywhere and get on the leaderboard.</p>
+  <form method="dialog"><button class="btn primary">Let's play</button></form>
+</dialog>
+
+<dialog id="dlg-stats">
+  <h2>Your stats</h2>
+  <div class="stat-row">
+    <div><b id="s-played">0</b><span>Played</span></div>
+    <div><b id="s-win">0</b><span>Win %</span></div>
+    <div><b id="s-streak">0</b><span>Streak</span></div>
+    <div><b id="s-best">0</b><span>Best</span></div>
+    <div><b id="s-avg">0</b><span>Avg</span></div>
+  </div>
+  <h3>Score distribution</h3>
+  <div id="dist" class="dist"></div>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+<dialog id="dlg-account">
+  <div id="acct-out">
+    <h2>Sign in</h2>
+    <p>Keep your streak on every device and get on the daily leaderboard. We'll email you a sign-in link, no password needed.</p>
+    <form id="login-form">
+      <input type="email" id="login-email" placeholder="you@example.com" required>
+      <button class="btn primary" type="submit">Email me a link</button>
+    </form>
+  </div>
+  <div id="acct-name" hidden>
+    <h2>Pick a username</h2>
+    <p>This is what shows on the leaderboard.</p>
+    <form id="name-form">
+      <input id="name-input" maxlength="20" minlength="2" pattern="[A-Za-z0-9_\-]{2,20}" placeholder="vinyl_junkie" required>
+      <button class="btn primary" type="submit">Save</button>
+    </form>
+  </div>
+  <div id="acct-in" hidden>
+    <h2>Signed in</h2>
+    <p>Playing as <b id="acct-username"></b>.</p>
+    <button class="btn" id="btn-logout">Sign out</button>
+  </div>
+  <p class="small err" id="acct-err"></p>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+<dialog id="dlg-board">
+  <h2>Today's leaderboard</h2>
+  <ol id="board" class="board"></ol>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="puzzles.js"></script>
+<script src="app.js"></script>
+<script type="module" src="account.js"></script>
+</body>
+</html>
