@@ -8,7 +8,13 @@
   const DATA = JSON.parse(decodeURIComponent(escape(atob(window.WAX_DATA.split('').reverse().join('')))));
   const [ey, em, ed] = window.WAX_EPOCH.split('-').map(Number);
   const now = new Date();
-  const dayIdx = Math.max(0, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(ey, em - 1, ed)) / 86400000));
+  const todayIdx = Math.max(0, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(ey, em - 1, ed)) / 86400000));
+  // Test mode: ?test plays a random puzzle, ?day=N plays puzzle #N. Never touches real stats or the leaderboard.
+  const qs = new URLSearchParams(location.search);
+  const TEST = qs.has('test') || qs.has('day');
+  const dayIdx = !TEST ? todayIdx
+    : qs.get('day') ? Math.max(0, (parseInt(qs.get('day'), 10) || 1) - 1)
+    : Math.floor(Math.random() * DATA.length);
   const puzzleNo = dayIdx + 1;
   const P = DATA[dayIdx % DATA.length];
 
@@ -22,10 +28,14 @@
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[a.length][b.length];
   };
-  const isRight = g => {
-    const n = norm(g); if (!n) return false;
-    return [P.t, ...P.alt].some(t => { const k = norm(t); return n === k || (k.length >= 6 && lev(n, k) <= (k.length >= 12 ? 2 : 1)); });
-  };
+  // Typo tolerance: allowed edits grow with length (short titles like "Red" must be exact).
+  const allowed = len => len < 4 ? 0 : len <= 7 ? 1 : Math.max(2, Math.floor(len * 0.25));
+  const targets = () => [P.t, ...P.alt, P.l].map(norm).filter(Boolean);
+  // A guess counts if it matches the song title (or an accepted alternative) OR the lyric line itself, give or take typos.
+  const isRight = g => { const n = norm(g); return !!n && targets().some(k => n === k || lev(n, k) <= allowed(k.length)); };
+  // Close but not close enough: no penalty, just a nudge to check spelling.
+  // Only for longer answers (short ones would leak the answer), and capped per game so it can't be farmed.
+  const isClose = g => { const n = norm(g); return n.length >= 4 && targets().some(k => k.length >= 6 && lev(n, k) <= Math.ceil(k.length * 0.35)); };
   const isLetter = c => /[\p{L}\p{N}]/u.test(c);
   const words = P.l.split(/\s+/);
   const initials = P.a.replace(/\s+ft\..*$/, '').split(/[\s-]+/).map(w => (w.match(/[\p{L}\p{N}]/u) || [''])[0].toUpperCase()).join('.') + '.';
@@ -33,8 +43,8 @@
   const toast = (msg, ms = 1800) => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); };
 
   // ---------- persistence ----------
-  const KEY = 'wax:day:' + puzzleNo;
-  const HIST = 'wax:history';
+  const KEY = (TEST ? 'wax:test:' : 'wax:day:') + puzzleNo;
+  const HIST = TEST ? 'wax:testhistory' : 'wax:history';
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   const S = load(KEY, { revealed: [], wrong: [], hints: [], status: 'playing' });
@@ -125,7 +135,7 @@
     const rec = { score: status === 'won' ? score() : 0, won: status === 'won', reveals: S.revealed.length, wrong: S.wrong.length, hints: S.hints.length };
     h[puzzleNo] = rec; save(HIST, h);
     render();
-    if (window.WaxAccount) window.WaxAccount.submit(puzzleNo, rec);
+    if (!TEST && window.WaxAccount) window.WaxAccount.submit(puzzleNo, rec);
     setTimeout(openStats, status === 'won' ? 1400 : 900);
   }
   function lose() { finish('lost'); }
@@ -145,6 +155,7 @@
     g = g.trim(); if (!g || S.status !== 'playing') return;
     if (S.wrong.some(w => norm(w) === norm(g))) { toast('Already tried that one'); return; }
     if (isRight(g)) { finish('won'); toast(score() === 10 ? 'PERFECT' : 'Correct!'); return; }
+    if ((S.nudges || 0) < 3 && isClose(g)) { S.nudges = (S.nudges || 0) + 1; persist(); toast('So close! Check your spelling (no penalty)', 2400); return; }
     S.wrong.push(g); persist(); bump();
     const f = $('guess-form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
     if (score() <= 0) return lose();
@@ -217,8 +228,14 @@
   setInterval(tick, 1000); tick();
 
   // ---------- boot ----------
+  if (TEST) {
+    localStorage.removeItem(KEY); Object.assign(S, { revealed: [], wrong: [], hints: [], status: 'playing' });
+    const b = $('badge'); const tb = document.createElement('a');
+    tb.className = 'badge test'; tb.textContent = 'Test mode · new lyric ↻'; tb.href = '?test';
+    b.after(tb);
+  }
   render();
-  if (!localStorage.getItem('wax:seenHelp')) { localStorage.setItem('wax:seenHelp', '1'); $('dlg-help').showModal(); }
+  if (!TEST && !localStorage.getItem('wax:seenHelp')) { localStorage.setItem('wax:seenHelp', '1'); $('dlg-help').showModal(); }
 
   // API for account.js
   window.WaxApp = {

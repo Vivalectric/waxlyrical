@@ -99,3 +99,4 @@ dialog form:not([method]) {display:flex;flex-direction:column;gap:10px}
 .board li span{float:right;color:var(--gold);font-family:var(--mono)}
 .board li.me{color:var(--accent)}
 @media (max-width:480px){.ch{width:15px;height:25px;font-size:16px}.lyric{gap:10px 12px}.logo{font-size:24px}.hint span{font-size:13px}}
+.badge.test{background:#5fd38d;text-decoration:none}
