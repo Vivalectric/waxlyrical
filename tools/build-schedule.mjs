@@ -27,7 +27,7 @@ for (let i = 0; days.length < total && i < 2000; i++) {
   }
   days.push(pick);
 }
-const out = days.map(({ l, t, a, y, f, alt }) => ({ l, t, a, y, f: f ? 1 : 0, alt: alt || [] }));
+const out = days.map(({ l, t, a, y, f, alt, sp }) => ({ l, t, a, y, f: f ? 1 : 0, alt: alt || [], sp: sp || '' }));
 const titles = [...new Set(src.flatMap(p => [p.t]))].sort((a, b) => a.localeCompare(b));
 const b64 = Buffer.from(JSON.stringify(out)).toString('base64').split('').reverse().join('');
 fs.writeFileSync(new URL('../puzzles.js', import.meta.url),

@@ -104,3 +104,4 @@ dialog form:not([method]) {display:flex;flex-direction:column;gap:10px}
 .tab{flex:1;background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px;font-weight:600}
 .tab.on{background:var(--accent);border-color:var(--accent);color:#1a0d07}
 .board small{color:var(--mute);margin-left:6px}
+.player{margin:0 0 16px}.player iframe{border:0;border-radius:12px;display:block}.player a.btn{display:inline-block;text-decoration:none}

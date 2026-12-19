@@ -121,6 +121,22 @@
         ? (sc === 10 ? 'Perfect 10! 🔥' : sc >= 8 ? 'Nailed it.' : sc >= 5 ? 'Got there.' : 'Phew, scraped it.')
         : 'The record stopped.';
       $('r-song').textContent = P.t; $('r-artist').textContent = P.a; $('r-year').textContent = P.y;
+      // Spotify player for the song, shown whenever the answer is revealed (win or lose).
+      const pl = $('player');
+      if (pl.dataset.for !== String(puzzleNo)) {
+        pl.dataset.for = String(puzzleNo); pl.innerHTML = '';
+        if (P.sp && /^[A-Za-z0-9]{22}$/.test(P.sp)) {
+          const f = document.createElement('iframe');
+          f.src = 'https://open.spotify.com/embed/track/' + P.sp + '?utm_source=generator&theme=0';
+          f.width = '100%'; f.height = '152'; f.loading = 'lazy'; f.title = 'Listen to ' + P.t + ' on Spotify';
+          f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+          pl.appendChild(f);
+        } else {
+          const l = document.createElement('a'); l.className = 'btn';
+          l.href = 'https://open.spotify.com/search/' + encodeURIComponent(P.t + ' ' + P.a); l.target = '_blank'; l.rel = 'noopener';
+          l.textContent = 'Listen on Spotify'; pl.appendChild(l);
+        }
+      }
       $('share-grid').textContent = shareText().split('\n').slice(1, -1).join('\n');
       $('signup-nudge').hidden = !(window.WaxAccount && window.WaxAccount.enabled && !window.WaxAccount.signedIn);
     }
