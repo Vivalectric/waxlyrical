@@ -8,11 +8,13 @@ let seed = 20261219;
 const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pinned = src.filter(p => p.date);
-const famous = shuffle(src.filter(p => p.f && !p.date));
-const verse = shuffle(src.filter(p => !p.f && !p.date));
+// Every 30th puzzle (#30, #60, #90...) is a Vivalectric song, taken in order from puzzles with "viva": 1.
+const viva = src.filter(p => p.viva && !p.date);
+const famous = shuffle(src.filter(p => p.f && !p.date && !p.viva));
+const verse = shuffle(src.filter(p => !p.f && !p.date && !p.viva));
 const days = [];
 const start = new Date(EPOCH + 'T12:00:00Z');
-const total = pinned.length + famous.length + verse.length;
+const total = pinned.length + famous.length + verse.length + viva.length;
 for (let i = 0; days.length < total && i < 2000; i++) {
   const d = new Date(start.getTime() + i * 86400000);
   const md = d.toISOString().slice(5, 10);
@@ -20,6 +22,7 @@ for (let i = 0; days.length < total && i < 2000; i++) {
   let pick = null;
   const ok = p => { const prev = days[days.length - 1]; if (prev && prev.a === p.a) return false; return !days.slice(-21).some(x => x.t === p.t); };
   if (pin) { pick = pin; pinned.splice(pinned.indexOf(pin), 1); }
+  else if ((days.length + 1) % 30 === 0 && viva.length) pick = viva.shift();
   else {
     const pool = (d.getUTCDay() === 5 && famous.length) ? famous : (verse.length ? verse : famous);
     let idx = pool.findIndex(ok); if (idx < 0) idx = 0;
